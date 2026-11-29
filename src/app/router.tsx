@@ -39,6 +39,24 @@ const authPages = {
   }),
 }
 
+const projectPages = {
+  list: async () => ({
+    Component: (await import('@/features/projects/pages/ProjectsPage')).ProjectsPage,
+  }),
+  layout: async () => ({
+    Component: (await import('@/features/projects/pages/ProjectLayout')).ProjectLayout,
+  }),
+  overview: async () => ({
+    Component: (await import('@/features/projects/pages/ProjectOverviewPage')).ProjectOverviewPage,
+  }),
+  teams: async () => ({
+    Component: (await import('@/features/projects/pages/ProjectTeamsPage')).ProjectTeamsPage,
+  }),
+  members: async () => ({
+    Component: (await import('@/features/projects/pages/ProjectMembersPage')).ProjectMembersPage,
+  }),
+}
+
 /**
  * Route tree:
  * SessionGate (restores the session first)
@@ -79,7 +97,29 @@ export const router = createBrowserRouter([
                     .DashboardPage,
                 }),
               },
-              { path: 'projects/*', element: <PlaceholderPage title="Projects" phase={4} /> },
+              {
+                path: 'projects',
+                children: [
+                  { index: true, lazy: projectPages.list },
+                  {
+                    path: ':slug',
+                    lazy: projectPages.layout,
+                    children: [
+                      { index: true, lazy: projectPages.overview },
+                      {
+                        path: 'tasks',
+                        element: <PlaceholderPage title="Tasks" phase={5} inTab />,
+                      },
+                      { path: 'teams', lazy: projectPages.teams },
+                      {
+                        path: 'files',
+                        element: <PlaceholderPage title="Files" phase={6} inTab />,
+                      },
+                      { path: 'members', lazy: projectPages.members },
+                    ],
+                  },
+                ],
+              },
               { path: 'tasks', element: <PlaceholderPage title="Tasks" phase={5} /> },
               { path: 'profile/*', element: <PlaceholderPage title="Profile" phase={6} /> },
               { path: 'chats/*', element: <PlaceholderPage title="Chats" phase={7} /> },

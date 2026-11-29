@@ -3,10 +3,19 @@ import { Card, EmptyState } from '@/components/ui'
 import { PageHeader } from '@/app/layout/PageHeader'
 
 /** Stands in for a page until its phase is built, so the navigation can be tested end to end. */
-export function PlaceholderPage({ title, phase }: { title: string; phase: number }) {
+export function PlaceholderPage({
+  title,
+  phase,
+  inTab = false,
+}: {
+  title: string
+  phase: number
+  /** Inside a page that already has a header (e.g. a project tab). */
+  inTab?: boolean
+}) {
   return (
     <>
-      <PageHeader title={title} />
+      {!inTab && <PageHeader title={title} />}
       <Card>
         <EmptyState
           icon={<Construction />}

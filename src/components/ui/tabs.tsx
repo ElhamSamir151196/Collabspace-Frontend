@@ -11,7 +11,8 @@ export const Tabs = TabsPrimitive.Root
 
 // The grey line is drawn as an inset shadow (not a border) so the active underline can sit on it
 // without a negative margin, which would make the scrollable row grow a vertical scrollbar.
-const tabListClasses = 'flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)]'
+const tabListClasses =
+  'flex gap-1 overflow-x-auto [scrollbar-width:none] shadow-[inset_0_-1px_0_var(--color-border)]'
 
 export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
   return <TabsPrimitive.List className={cn(tabListClasses, className)} {...props} />

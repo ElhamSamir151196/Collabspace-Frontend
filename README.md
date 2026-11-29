@@ -16,7 +16,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   1   | UI kit + layout (top bar, mobile menu)                                    |  Done  |
 |   2   | Auth (sign in / up, Google, forgot / reset password, guards, permissions) |  Done  |
 |   3   | Dashboard                                                                 |  Done  |
-|   4   | Projects + teams                                                          |   —    |
+|   4   | Projects + teams                                                          |  Done  |
 |   5   | Tasks + Kanban                                                            |   —    |
 |   6   | Files + profile                                                           |   —    |
 |   7   | Real-time + chat                                                          |   —    |
@@ -210,6 +210,23 @@ signed file links (valid 30 minutes) fresh.
 
 Chart colors are `--color-chart-1` (blue) and `--color-chart-2` (orange), a pair checked
 for color-blind separation and contrast.
+
+### Projects
+
+| Route                             | Page                                                                           | Endpoints                                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `/projects`                       | List with search, status / priority filters, sort, pagination (all in the URL) | `GET /projects`                                                                                                          |
+| (modal)                           | New / Edit Project — create also takes teams, guests and files (multipart)     | `POST /projects`, `PATCH /projects/{slug}`                                                                               |
+| `/projects/:slug`                 | Overview: description, monthly chart, details, progress, members, AI insights  | `GET /projects/{slug}`, `GET /dashboard?project_id=`, `GET /projects/{slug}/members`, `GET /projects/{slug}/ai-insights` |
+| `/projects/:slug/teams`           | One card per team with each member's tasks; assign / remove teams              | `GET/POST /projects/{slug}/teams`, `DELETE /projects/{slug}/teams/{team}`, `GET /teams/{team}/workload`                  |
+| `/projects/:slug/members`         | Everyone in the project + guests (add / remove)                                | `GET /projects/{slug}/members`, `GET/POST/DELETE /projects/{slug}/guests`                                                |
+| `/projects/:slug/tasks`, `/files` | Placeholders until phases 5 and 6                                              | —                                                                                                                        |
+
+- Actions follow the project's `can` flags (`update`, `delete`, `manage_members`) and the
+  `projects.create` permission; the API still answers 403 for anything else.
+- AI insights load only when asked ("Generate insights"): each one is an AI call (the backend
+  caches it 60 minutes).
+- A 422 without field errors (e.g. "This team still has tasks in the project") is shown as a toast.
 
 ### UI kit
 

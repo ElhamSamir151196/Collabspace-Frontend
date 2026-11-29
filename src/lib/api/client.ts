@@ -85,8 +85,11 @@ function handleGlobally(error: ApiError, config: AxiosRequestConfig | undefined)
     return
   }
 
-  // 404 (not-found state) and 422 (form errors) are handled where they happen.
-  if (config?.silent || error.status === 404 || error.status === 422) return
+  // 404 (not-found state) and 422 with field errors (form errors) are handled where they
+  // happen. A 422 without field errors is a business rule ("This team still has tasks in
+  // the project"), so it gets a toast like any other error.
+  const isFormError = error.isValidation && Object.keys(error.errors).length > 0
+  if (config?.silent || error.status === 404 || isFormError) return
 
   if (error.status === 429) {
     notify.warning(

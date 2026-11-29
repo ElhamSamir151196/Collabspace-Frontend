@@ -7,6 +7,7 @@ export { Button } from './button'
 export type { ButtonProps } from './button'
 export { Card, CardHeader } from './card'
 export { Checkbox } from './checkbox'
+export { ConfirmDialog } from './confirm-dialog'
 export {
   DropdownMenu,
   DropdownMenuItem,
@@ -14,9 +15,11 @@ export {
   DropdownMenuSeparator,
 } from './dropdown-menu'
 export { Field } from './field'
+export { FileDropzone } from './file-dropzone'
 export { Gauge } from './gauge'
 export { Input, Textarea } from './input'
 export { Drawer, Modal } from './modal'
+export { Pagination } from './pagination'
 export { Progress } from './progress'
 export { Select } from './select'
 export type { SelectOption } from './select'

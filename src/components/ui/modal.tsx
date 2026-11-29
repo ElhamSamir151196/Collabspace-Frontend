@@ -56,6 +56,7 @@ export function Modal({
           {...(description ? {} : { 'aria-describedby': undefined })}
           onOpenAutoFocus={focus.onOpenAutoFocus}
           onCloseAutoFocus={focus.onCloseAutoFocus}
+          onEscapeKeyDown={keepOpenForPopups}
         >
           <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
             <div>
@@ -87,6 +88,18 @@ export function Modal({
       </Dialog.Portal>
     </Dialog.Root>
   )
+}
+
+/**
+ * Radix handles Esc on the whole document before a field sees it. When Esc comes from a
+ * field with an open suggestion list (a combobox with aria-expanded="true"), let the field
+ * close its list first instead of closing the dialog and losing what was typed.
+ */
+function keepOpenForPopups(event: KeyboardEvent) {
+  const target = event.target
+  if (target instanceof HTMLElement && target.closest('[aria-expanded="true"]')) {
+    event.preventDefault()
+  }
 }
 
 export interface DrawerProps {
