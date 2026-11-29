@@ -1,4 +1,4 @@
-import axios, { AxiosHeaders, isAxiosError } from 'axios'
+import axios, { isAxiosError } from 'axios'
 import type { AxiosRequestConfig } from 'axios'
 import { env } from '@/lib/env'
 import { notify } from '@/lib/notify'
@@ -15,6 +15,11 @@ declare module 'axios' {
      * when the caller shows the error itself.
      */
     silent?: boolean
+    /**
+     * Endpoint that works without a session (login, register, password reset ...).
+     * A 401 there is a normal answer (e.g. wrong password), not an expired session.
+     */
+    public?: boolean
   }
 }
 
@@ -73,11 +78,10 @@ http.interceptors.response.use(
 )
 
 function handleGlobally(error: ApiError, config: AxiosRequestConfig | undefined): void {
-  // A 401 on a request that carried a token = the session is over.
-  // Without a token (e.g. wrong password on /auth/login) the caller handles it.
-  const hadToken = config?.headers instanceof AxiosHeaders && config.headers.has('Authorization')
+  // A 401 on a protected endpoint = no valid session (missing, expired or revoked token).
+  // On public endpoints (e.g. wrong password on /auth/login) the caller handles it.
   if (error.status === 401) {
-    if (hadToken) onUnauthorized()
+    if (!config?.public) onUnauthorized()
     return
   }
 

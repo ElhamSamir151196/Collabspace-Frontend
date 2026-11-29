@@ -13,8 +13,8 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 | Phase | Module                                                                    | Status |
 | :---: | ------------------------------------------------------------------------- | :----: |
 |   0   | Foundation (tooling, design tokens, API client, query client, router)     |  Done  |
-|   1   | UI kit + layout (top bar, mobile menu)                                    |   —    |
-|   2   | Auth (sign in / up, Google, forgot / reset password, guards, permissions) |   —    |
+|   1   | UI kit + layout (top bar, mobile menu)                                    |  Done  |
+|   2   | Auth (sign in / up, Google, forgot / reset password, guards, permissions) |  Done  |
 |   3   | Dashboard                                                                 |   —    |
 |   4   | Projects + teams                                                          |   —    |
 |   5   | Tasks + Kanban                                                            |   —    |
@@ -150,18 +150,44 @@ api.post<Project>('/projects', body) // → { data, message, meta }
 
 Query params: booleans are sent as `1` / `0`, arrays as `key[]=`, and empty values are dropped.
 
-| Status                                | Handled by  | Behaviour                                                                   |
-| ------------------------------------- | ----------- | --------------------------------------------------------------------------- |
-| `401` (with a token)                  | interceptor | token cleared, redirect to `/login`                                         |
-| `401` (no token, e.g. wrong password) | caller      | shown on the form                                                           |
-| `403`                                 | interceptor | "You don't have permission" toast; no logout                                |
-| `404`                                 | caller      | not-found state                                                             |
-| `422`                                 | caller      | `applyServerErrors(error, setError)` puts `errors.{field}[0]` on the fields |
-| `429`                                 | interceptor | toast with the `Retry-After` seconds                                        |
-| `503`, `5xx`, offline                 | interceptor | toast with the API message and the `X-Request-Id`                           |
+| Status                                                           | Handled by  | Behaviour                                                                   |
+| ---------------------------------------------------------------- | ----------- | --------------------------------------------------------------------------- |
+| `401` on a protected endpoint                                    | interceptor | session cleared, redirect to `/login?redirect=…`                            |
+| `401` on a public endpoint (`public: true`, e.g. wrong password) | caller      | shown on the form                                                           |
+| `403`                                                            | interceptor | "You don't have permission" toast; no logout                                |
+| `404`                                                            | caller      | not-found state                                                             |
+| `422`                                                            | caller      | `applyServerErrors(error, setError)` puts `errors.{field}[0]` on the fields |
+| `429`                                                            | interceptor | toast with the `Retry-After` seconds                                        |
+| `503`, `5xx`, offline                                            | interceptor | toast with the API message and the `X-Request-Id`                           |
 
 Pass `{ silent: true }` in the request config to skip the global toast.
 Every failure becomes an `ApiError` (`status`, `message`, `errors`, `requestId`, `retryAfter`).
+
+### Authentication
+
+| Piece             | Where                                          | Does                                                                                                   |
+| ----------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Endpoints         | `features/auth/api.ts`                         | login, register, google, forgot / reset password, me, logout                                           |
+| Session store     | `features/auth/store.ts` (Zustand)             | `status` (`loading` / `authenticated` / `guest`), `user`, `permissions`                                |
+| Session lifecycle | `features/auth/session.ts`                     | `startSession`, `endSession`, `signOut`, `restoreSession`, `safeRedirect`                              |
+| Guards            | `app/guards.tsx`                               | `SessionGate` (restores the session before rendering), `RequireAuth`, `GuestOnly`, `RequirePermission` |
+| Permissions       | `features/auth/hooks.ts`, `components/Can.tsx` | `usePermission('projects.create')`, `useRole()`, `<Can permission="…" role="…">`                       |
+
+Flow:
+
+- Sign in / sign up / Google store the token (`localStorage`) with its `expires_at`
+  (24 h, or 30 days with "Remember Me") and clear the query cache.
+- On app start `SessionGate` calls `GET /auth/me`; a 401 / 403 ends the session, a network
+  error shows "Try again" and keeps the token.
+- Any 401 on a protected endpoint ends the session and opens `/login?redirect=<page>`;
+  after signing in the user returns to that page (only same-app paths are accepted).
+- "Sign out" revokes the token on the server and opens `/login` (no redirect link).
+- `/reset-password?token=…&email=…` is the page the backend emails.
+- Google sign-in uses the implicit flow and sends Google's access token to `POST /auth/google`.
+  The OAuth client must list the app origin (e.g. `http://localhost:5173`) under
+  **Authorized JavaScript origins** in Google Cloud Console.
+
+The UI only hides what a user can't do; the API is the real guard (403).
 
 ### UI kit
 
@@ -179,7 +205,7 @@ button that opened them. Menus and tabs work with the arrow keys.
 
 Developer pages (dev builds only, not in production bundles):
 
-- `/dev/ui` — every component, for visual review and keyboard testing
+- `/dev/ui` — every component, for visual review and keyboard testing (sign in first)
 - `/dev/status` — API connection check
 
 ### Types

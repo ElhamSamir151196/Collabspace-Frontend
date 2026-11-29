@@ -1,11 +1,24 @@
 import { Outlet } from 'react-router'
+import { useSignOut } from '@/features/auth/hooks'
+import { useAuthStore } from '@/features/auth/store'
 import { TopBar } from './TopBar'
+import type { LayoutUser } from './types'
 
-/**
- * Shell for every signed-in page: top bar + page content.
- * Phase 2 passes the real user from the auth store and wires "Sign out".
- */
+/** Shell for every signed-in page: top bar + page content. */
 export function AppLayout() {
+  const user = useAuthStore((state) => state.user)
+  const signOut = useSignOut()
+
+  const layoutUser: LayoutUser | null = user && {
+    name: user.name,
+    job_title: user.job_title ?? user.role?.label ?? null,
+    avatar_url: user.avatar_url,
+    isAdmin: user.role?.value === 'admin',
+  }
+
+  // Once the session ends, RequireAuth sends the user to /login.
+  const handleSignOut = () => signOut.mutate()
+
   return (
     <div className="min-h-dvh">
       <a
@@ -14,7 +27,7 @@ export function AppLayout() {
       >
         Skip to content
       </a>
-      <TopBar user={null} />
+      <TopBar user={layoutUser} onSignOut={handleSignOut} />
       <main id="main-content" className="mx-auto max-w-[1440px] px-4 py-6 md:px-6">
         <Outlet />
       </main>

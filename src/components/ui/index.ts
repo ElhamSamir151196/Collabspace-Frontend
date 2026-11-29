@@ -1,3 +1,4 @@
+export { Alert } from './alert'
 export { Avatar, AvatarGroup } from './avatar'
 export type { AvatarProps, AvatarSize } from './avatar'
 export { Badge } from './badge'

@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import type { RouteObject } from 'react-router'
+import { GuestOnly, RequireAuth, RequirePermission, SessionGate } from './guards'
 import { AppLayout } from './layout/AppLayout'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
@@ -19,29 +20,103 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
     ]
   : []
 
+// Auth pages are loaded on demand: signed-in users rarely need them.
+const authPages = {
+  layout: async () => ({
+    Component: (await import('@/features/auth/components/AuthLayout')).AuthLayout,
+  }),
+  login: async () => ({
+    Component: (await import('@/features/auth/pages/LoginPage')).LoginPage,
+  }),
+  register: async () => ({
+    Component: (await import('@/features/auth/pages/RegisterPage')).RegisterPage,
+  }),
+  forgotPassword: async () => ({
+    Component: (await import('@/features/auth/pages/ForgotPasswordPage')).ForgotPasswordPage,
+  }),
+  resetPassword: async () => ({
+    Component: (await import('@/features/auth/pages/ResetPasswordPage')).ResetPasswordPage,
+  }),
+}
+
 /**
- * Route tree. Later phases add the public auth routes (/login, /register ...),
- * the auth / role guards around the layout, and lazy-load each feature's pages.
+ * Route tree:
+ * SessionGate (restores the session first)
+ * ├── auth pages (guests only; reset-password works either way)
+ * ├── app pages (signed in) inside the top-bar layout; admin pages also need a permission
+ * └── 404
+ * Later phases swap the placeholders for lazy-loaded feature pages.
  */
 export const router = createBrowserRouter([
   {
+    element: <SessionGate />,
     errorElement: <RouteErrorPage />,
     children: [
       {
-        element: <AppLayout />,
+        lazy: authPages.layout,
         children: [
-          { index: true, element: <PlaceholderPage title="Dashboard" phase={3} /> },
-          { path: 'projects/*', element: <PlaceholderPage title="Projects" phase={4} /> },
-          { path: 'tasks', element: <PlaceholderPage title="Tasks" phase={5} /> },
-          { path: 'profile/*', element: <PlaceholderPage title="Profile" phase={6} /> },
-          { path: 'chats/*', element: <PlaceholderPage title="Chats" phase={7} /> },
-          { path: 'notifications', element: <PlaceholderPage title="Notifications" phase={8} /> },
-          { path: 'search', element: <PlaceholderPage title="Search" phase={8} /> },
-          { path: 'meetings/*', element: <PlaceholderPage title="Meetings" phase={9} /> },
-          { path: 'reports', element: <PlaceholderPage title="Reports" phase={10} /> },
-          { path: 'ai/*', element: <PlaceholderPage title="AI Assistant" phase={11} /> },
-          { path: 'admin/*', element: <PlaceholderPage title="Admin" phase={11} /> },
-          ...devRoutes,
+          {
+            element: <GuestOnly />,
+            children: [
+              { path: 'login', lazy: authPages.login },
+              { path: 'register', lazy: authPages.register },
+              { path: 'forgot-password', lazy: authPages.forgotPassword },
+            ],
+          },
+          { path: 'reset-password', lazy: authPages.resetPassword },
+        ],
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <AppLayout />,
+            children: [
+              { index: true, element: <PlaceholderPage title="Dashboard" phase={3} /> },
+              { path: 'projects/*', element: <PlaceholderPage title="Projects" phase={4} /> },
+              { path: 'tasks', element: <PlaceholderPage title="Tasks" phase={5} /> },
+              { path: 'profile/*', element: <PlaceholderPage title="Profile" phase={6} /> },
+              { path: 'chats/*', element: <PlaceholderPage title="Chats" phase={7} /> },
+              {
+                path: 'notifications',
+                element: <PlaceholderPage title="Notifications" phase={8} />,
+              },
+              { path: 'search', element: <PlaceholderPage title="Search" phase={8} /> },
+              { path: 'meetings/*', element: <PlaceholderPage title="Meetings" phase={9} /> },
+              { path: 'reports', element: <PlaceholderPage title="Reports" phase={10} /> },
+              { path: 'ai/*', element: <PlaceholderPage title="AI Assistant" phase={11} /> },
+              {
+                path: 'admin',
+                children: [
+                  {
+                    element: <RequirePermission permission="users.manage" />,
+                    children: [
+                      { path: 'users/*', element: <PlaceholderPage title="Users" phase={11} /> },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="activity-log.view" />,
+                    children: [
+                      {
+                        path: 'activity-log/*',
+                        element: <PlaceholderPage title="Activity log" phase={11} />,
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="ai.configure" />,
+                    children: [
+                      {
+                        path: 'ai-settings',
+                        element: <PlaceholderPage title="AI settings" phase={11} />,
+                      },
+                    ],
+                  },
+                ],
+              },
+              ...devRoutes,
+            ],
+          },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
