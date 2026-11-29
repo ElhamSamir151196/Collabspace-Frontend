@@ -15,7 +15,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   0   | Foundation (tooling, design tokens, API client, query client, router)     |  Done  |
 |   1   | UI kit + layout (top bar, mobile menu)                                    |  Done  |
 |   2   | Auth (sign in / up, Google, forgot / reset password, guards, permissions) |  Done  |
-|   3   | Dashboard                                                                 |   —    |
+|   3   | Dashboard                                                                 |  Done  |
 |   4   | Projects + teams                                                          |   —    |
 |   5   | Tasks + Kanban                                                            |   —    |
 |   6   | Files + profile                                                           |   —    |
@@ -188,6 +188,28 @@ Flow:
   **Authorized JavaScript origins** in Google Cloud Console.
 
 The UI only hides what a user can't do; the API is the real guard (403).
+
+### Dashboard
+
+`GET /dashboard?project_id=&year=` returns every widget in one request
+(`features/dashboard`). The project and year filters are kept in the URL
+(`/?project=2&year=2025`). The query refreshes every 10 minutes, which also keeps the
+signed file links (valid 30 minutes) fresh.
+
+| Widget                            | Data                                                                                                                          |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Pending / In Progress / Completed | `task_stats.*` — count, share of all tasks, trend vs last month (`null` → "New this month")                                   |
+| Completion Rate                   | `task_stats.completion_rate` — value + change in points, gauge                                                                |
+| Project overview                  | `project_overview` — tasks created / completed per month (Recharts; hover tooltip, legend, "Show as table")                   |
+| Active Projects                   | `active_projects`                                                                                                             |
+| Recent Files                      | `recent_files` — download through `download_url`                                                                              |
+| Tasks                             | `my_tasks` — my open tasks, due first                                                                                         |
+| Teams                             | `teams` + `GET /teams/{team}/workload` for the selected team                                                                  |
+| Upcoming meetings                 | `upcoming_meetings`                                                                                                           |
+| Ask AI                            | `POST /ai/ask` (hidden behind a notice when `GET /ai/status` says AI is off); answers rendered as Markdown with HTML disabled |
+
+Chart colors are `--color-chart-1` (blue) and `--color-chart-2` (orange), a pair checked
+for color-blind separation and contrast.
 
 ### UI kit
 

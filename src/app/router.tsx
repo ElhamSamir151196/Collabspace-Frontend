@@ -72,7 +72,13 @@ export const router = createBrowserRouter([
           {
             element: <AppLayout />,
             children: [
-              { index: true, element: <PlaceholderPage title="Dashboard" phase={3} /> },
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (await import('@/features/dashboard/pages/DashboardPage'))
+                    .DashboardPage,
+                }),
+              },
               { path: 'projects/*', element: <PlaceholderPage title="Projects" phase={4} /> },
               { path: 'tasks', element: <PlaceholderPage title="Tasks" phase={5} /> },
               { path: 'profile/*', element: <PlaceholderPage title="Profile" phase={6} /> },

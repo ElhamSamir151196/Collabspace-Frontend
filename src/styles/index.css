@@ -52,6 +52,10 @@
   --color-column-in-review: #f9e8f6;
   --color-column-completed: #e8f7ec;
 
+  /* Chart series, fixed order (checked for color-blind separation and contrast) */
+  --color-chart-1: #005afb;
+  --color-chart-2: #eb6834;
+
   /* Shape */
   --radius-card: 0.75rem;
   --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.06);

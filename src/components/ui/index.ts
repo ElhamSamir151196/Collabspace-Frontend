@@ -25,3 +25,6 @@ export { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } fro
 export { TabLinks, Tabs, TabsContent, TabsList, TabsTrigger } from './tabs'
 export type { TabLink } from './tabs'
 export { Tooltip, TooltipProvider } from './tooltip'
+
+// Not exported here: `Markdown` (import from '@/components/ui/markdown') pulls in a
+// Markdown parser, which should only load with the pages that use it.
