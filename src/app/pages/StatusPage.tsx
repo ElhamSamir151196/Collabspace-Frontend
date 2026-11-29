@@ -3,15 +3,15 @@ import { env } from '@/lib/env'
 import { cn } from '@/lib/utils'
 
 /**
- * Temporary home page for Phase 0: proves the app reaches the API
+ * Developer page (/dev/status): proves the app reaches the API
  * (env, Axios instance, CORS, envelope unwrapping, TanStack Query).
- * Replaced by the dashboard in Phase 3.
+ * Kept for checking the connection on a new machine or server.
  */
 export function StatusPage() {
   const { data, error, isPending, refetch, isFetching } = useHealth()
 
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6">
+    <div className="flex items-center justify-center py-10">
       <section className="w-full max-w-md rounded-card bg-surface p-6 shadow-card">
         <h1 className="text-xl font-semibold">Collabspace</h1>
         <p className="mt-1 text-sm text-muted">Frontend foundation — API connection check</p>
@@ -56,6 +56,6 @@ export function StatusPage() {
           {isFetching ? 'Checking…' : 'Check again'}
         </button>
       </section>
-    </main>
+    </div>
   )
 }

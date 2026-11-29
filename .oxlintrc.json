@@ -15,6 +15,7 @@
     "import/no-cycle": "error",
     "import/no-unassigned-import": "off",
     "import/no-named-as-default-member": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
     "no-console": ["warn", { "allow": ["warn", "error"] }]
   },
   "ignorePatterns": ["dist", "src/types/openapi.d.ts"]

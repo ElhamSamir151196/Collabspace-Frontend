@@ -103,7 +103,11 @@ values belong here.
 
 ```
 src/
-├── app/                 router, providers, layouts, guards, app-level pages (404, error)
+├── app/
+│   ├── layout/          AppLayout, TopBar, MobileNav, PageHeader, navigation items
+│   ├── pages/           404, error, placeholders, dev/ pages
+│   ├── providers.tsx    TanStack Query, tooltips, toasts
+│   └── router.tsx       route tree
 ├── lib/
 │   ├── api/             Axios instance, interceptors, ApiError, token storage, query params
 │   ├── env.ts           validated VITE_* variables
@@ -111,7 +115,7 @@ src/
 │   ├── notify.ts        toasts
 │   ├── query-client.ts  TanStack Query defaults
 │   └── utils.ts         cn() and small helpers
-├── components/ui/       reusable UI kit (Phase 1)
+├── components/ui/       reusable UI kit (import from `@/components/ui`)
 ├── features/<feature>/
 │   ├── api.ts           endpoint functions
 │   ├── hooks.ts         TanStack Query hooks + query keys
@@ -158,6 +162,25 @@ Query params: booleans are sent as `1` / `0`, arrays as `key[]=`, and empty valu
 
 Pass `{ silent: true }` in the request config to skip the global toast.
 Every failure becomes an `ApiError` (`status`, `message`, `errors`, `requestId`, `retryAfter`).
+
+### UI kit
+
+Everything is exported from `@/components/ui`:
+
+| Group    | Components                                                                                                                                                                                                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Forms    | `Button` (primary / secondary / ghost / danger / dashed / link, `pill`, `loading`, `asChild`), `Field` (label + error + hint, wires the ARIA attributes), `Input` (`leadingIcon`, `trailing`), `Textarea`, `Select` (native, `pill` variant), `Checkbox` |
+| Display  | `Card`, `CardHeader`, `Badge` (tones incl. priorities), `Avatar` (initials fallback, online dot), `AvatarGroup` (+N), `Progress`, `Gauge`, `Table` parts                                                                                                 |
+| Overlays | `Modal`, `Drawer`, `DropdownMenu`, `Tabs` (in-page) / `TabLinks` (route tabs), `Tooltip`                                                                                                                                                                 |
+| States   | `Skeleton`, `Spinner`, `PageLoader`, `EmptyState`, `ErrorState` (wording for 403 / 404 / offline + request id)                                                                                                                                           |
+
+Dialogs move focus to their first field, trap it, close on Esc and give focus back to the
+button that opened them. Menus and tabs work with the arrow keys.
+
+Developer pages (dev builds only, not in production bundles):
+
+- `/dev/ui` — every component, for visual review and keyboard testing
+- `/dev/status` — API connection check
 
 ### Types
 
