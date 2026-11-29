@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/*
+ * Design tokens from the Figma "Color Palette & typography" frame.
+ * Primary #005AFB, Secondary #27272B, Background #F6F8FA, Nature (surface) #FFFFFF, font Inter.
+ * Colors not in that frame (status / priority / borders) were picked from the screens.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand */
+  --color-primary: #005afb;
+  --color-primary-hover: #004ad1;
+  --color-primary-soft: #e8f0ff;
+  --color-secondary: #27272b;
+
+  /* Surfaces */
+  --color-background: #f6f8fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f4f6;
+  --color-border: #e5e7eb;
+
+  /* Text */
+  --color-foreground: #27272b;
+  --color-muted: #6b7280;
+  --color-subtle: #9ca3af;
+
+  /* Feedback */
+  --color-success: #1fa35b;
+  --color-success-soft: #e6f7ec;
+  --color-warning: #f5a700;
+  --color-warning-soft: #fff6db;
+  --color-danger: #e5484d;
+  --color-danger-soft: #fdecec;
+  --color-info: #005afb;
+  --color-info-soft: #e8f0ff;
+
+  /* Task priority badges */
+  --color-priority-high: #e5484d;
+  --color-priority-high-soft: #fdecec;
+  --color-priority-medium: #f5a700;
+  --color-priority-medium-soft: #fff6db;
+  --color-priority-low: #1fa35b;
+  --color-priority-low-soft: #e6f7ec;
+  --color-priority-critical: #b42318;
+  --color-priority-critical-soft: #fbe2df;
+
+  /* Kanban column headers */
+  --color-column-pending: #ffffff;
+  --color-column-in-progress: #e8f0ff;
+  --color-column-in-review: #f9e8f6;
+  --color-column-completed: #e8f7ec;
+
+  /* Shape */
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 1px 3px 0 rgb(16 24 40 / 0.06);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  /* One visible focus style for keyboard users everywhere. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}

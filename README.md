@@ -1,0 +1,166 @@
+# CollabSpace AI — Frontend
+
+React app for **CollabSpace AI**, a project collaboration platform: projects, Kanban tasks,
+teams, files, real-time chat, meetings, notifications, search, reports and an AI assistant.
+
+It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API contract
+(`Docs/api/openapi.yaml`) is the source of truth: the frontend never invents endpoints or fields.
+
+---
+
+## Progress
+
+| Phase | Module                                                                    | Status |
+| :---: | ------------------------------------------------------------------------- | :----: |
+|   0   | Foundation (tooling, design tokens, API client, query client, router)     |  Done  |
+|   1   | UI kit + layout (top bar, mobile menu)                                    |   —    |
+|   2   | Auth (sign in / up, Google, forgot / reset password, guards, permissions) |   —    |
+|   3   | Dashboard                                                                 |   —    |
+|   4   | Projects + teams                                                          |   —    |
+|   5   | Tasks + Kanban                                                            |   —    |
+|   6   | Files + profile                                                           |   —    |
+|   7   | Real-time + chat                                                          |   —    |
+|   8   | Notifications + global search                                             |   —    |
+|   9   | Meetings                                                                  |   —    |
+|  10   | Reports + PDF export                                                      |   —    |
+|  11   | AI assistant + admin                                                      |   —    |
+|  12   | Hardening (responsive, a11y, code-splitting, tests)                       |   —    |
+|  13   | Deployment                                                                |   —    |
+
+The full plan is in `Docs/Frontend-Plan.md`.
+
+---
+
+## Tech stack
+
+| Purpose        | Tool                                                      |
+| -------------- | --------------------------------------------------------- |
+| Framework      | React 19 + TypeScript (strict) + Vite                     |
+| Styling        | Tailwind CSS v4 (design tokens in `src/styles/index.css`) |
+| Routing        | React Router                                              |
+| Server state   | TanStack Query                                            |
+| Client state   | Zustand (auth user, UI only)                              |
+| HTTP           | Axios (one instance, `src/lib/api`)                       |
+| Forms          | React Hook Form + Zod                                     |
+| Toasts         | Sonner                                                    |
+| Real-time      | Laravel Echo + pusher-js (Reverb) — Phase 7               |
+| Google sign-in | `@react-oauth/google` — Phase 2                           |
+| Kanban         | `@dnd-kit` — Phase 5                                      |
+| Charts         | Recharts — Phase 3                                        |
+| Lint / format  | Oxlint + Prettier                                         |
+
+---
+
+## Getting started
+
+### Requirements
+
+- Node.js 20.19+ (developed on Node 24)
+- The backend running on `http://localhost:8000` (see the backend README).
+  The backend's `FRONTEND_URL` / `CORS_ALLOWED_ORIGINS` must be `http://localhost:5173`.
+
+### Installation
+
+```bash
+npm install
+cp .env.example .env     # then fill in the values
+npm run dev              # http://localhost:5173
+```
+
+The home page shows an API connection check until the real pages arrive.
+
+### Environment variables
+
+| Variable                                                                            | Purpose                                                                       |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `VITE_API_URL`                                                                      | API base URL including `/api/v1`, e.g. `http://localhost:8000/api/v1`         |
+| `VITE_BROADCAST_AUTH_URL`                                                           | Echo private-channel auth, e.g. `http://localhost:8000/api/broadcasting/auth` |
+| `VITE_GOOGLE_CLIENT_ID`                                                             | Google OAuth **client ID** (never put the client secret in the frontend)      |
+| `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, `VITE_REVERB_SCHEME` | Same values as `REVERB_*` in the backend `.env`                               |
+
+Variables are validated at startup (`src/lib/env.ts`); a missing or malformed one stops the app
+with a clear message. Everything prefixed `VITE_` ends up in the browser bundle, so only public
+values belong here.
+
+### Scripts
+
+| Script                            | Does                                                             |
+| --------------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`                     | Dev server on port 5173                                          |
+| `npm run build`                   | Type-check, then production build into `dist/`                   |
+| `npm run preview`                 | Serve the production build locally                               |
+| `npm run typecheck`               | TypeScript only                                                  |
+| `npm run lint` / `lint:fix`       | Oxlint                                                           |
+| `npm run format` / `format:check` | Prettier (also sorts Tailwind classes)                           |
+| `npm run check`                   | typecheck + lint + format check                                  |
+| `npm run api:types`               | Regenerate `src/types/openapi.d.ts` from `Docs/api/openapi.yaml` |
+
+---
+
+## Architecture
+
+### Folder structure (feature-based)
+
+```
+src/
+├── app/                 router, providers, layouts, guards, app-level pages (404, error)
+├── lib/
+│   ├── api/             Axios instance, interceptors, ApiError, token storage, query params
+│   ├── env.ts           validated VITE_* variables
+│   ├── forms.ts         422 errors → React Hook Form fields
+│   ├── notify.ts        toasts
+│   ├── query-client.ts  TanStack Query defaults
+│   └── utils.ts         cn() and small helpers
+├── components/ui/       reusable UI kit (Phase 1)
+├── features/<feature>/
+│   ├── api.ts           endpoint functions
+│   ├── hooks.ts         TanStack Query hooks + query keys
+│   ├── types.ts         response types
+│   ├── schemas.ts       Zod form schemas
+│   ├── components/
+│   └── pages/
+├── styles/index.css     Tailwind + design tokens
+└── types/
+    ├── api.ts           envelope, pagination, enums, RequestBody<op>
+    └── openapi.d.ts     generated — do not edit
+```
+
+Rules:
+
+- Pages never call Axios directly: page → hook (`hooks.ts`) → endpoint function (`api.ts`).
+- Server data lives only in TanStack Query; Zustand holds client-only state.
+- Query keys are defined once per feature (`projectKeys.detail(slug)`), for invalidation and
+  real-time cache updates.
+- No `any` (lint error).
+
+### Talking to the API
+
+Every response has the same envelope: `{ success, message, data, meta?, errors? }`.
+The helpers in `src/lib/api` unwrap it:
+
+```ts
+api.get<Project>(`/projects/${slug}`) // → Project
+api.list<Project>('/projects', { status, page }) // → { items, pagination, meta }
+api.post<Project>('/projects', body) // → { data, message, meta }
+```
+
+Query params: booleans are sent as `1` / `0`, arrays as `key[]=`, and empty values are dropped.
+
+| Status                                | Handled by  | Behaviour                                                                   |
+| ------------------------------------- | ----------- | --------------------------------------------------------------------------- |
+| `401` (with a token)                  | interceptor | token cleared, redirect to `/login`                                         |
+| `401` (no token, e.g. wrong password) | caller      | shown on the form                                                           |
+| `403`                                 | interceptor | "You don't have permission" toast; no logout                                |
+| `404`                                 | caller      | not-found state                                                             |
+| `422`                                 | caller      | `applyServerErrors(error, setError)` puts `errors.{field}[0]` on the fields |
+| `429`                                 | interceptor | toast with the `Retry-After` seconds                                        |
+| `503`, `5xx`, offline                 | interceptor | toast with the API message and the `X-Request-Id`                           |
+
+Pass `{ silent: true }` in the request config to skip the global toast.
+Every failure becomes an `ApiError` (`status`, `message`, `errors`, `requestId`, `retryAfter`).
+
+### Types
+
+`openapi.yaml` (generated by Scribe) describes request bodies and enums, but not responses.
+So request bodies come from the generated file (`RequestBody<'authLogin'>`), and response types
+in each feature's `types.ts` are written from the backend API Resources.
