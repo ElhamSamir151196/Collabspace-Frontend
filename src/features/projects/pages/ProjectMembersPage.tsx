@@ -1,5 +1,6 @@
 import { UserMinus, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import {
   Avatar,
   Badge,
@@ -57,7 +58,12 @@ export function ProjectMembersPage() {
               >
                 <Avatar name={member.name} src={member.avatar_url} size="md" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{member.name}</p>
+                  <Link
+                    to={`/users/${member.id}`}
+                    className="block truncate text-sm font-medium hover:text-primary hover:underline"
+                  >
+                    {member.name}
+                  </Link>
                   <p className="truncate text-xs text-muted">{member.job_title ?? '—'}</p>
                 </div>
                 {project.manager?.id === member.id ? (

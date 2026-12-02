@@ -18,7 +18,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   3   | Dashboard                                                                 |  Done  |
 |   4   | Projects + teams                                                          |  Done  |
 |   5   | Tasks + Kanban                                                            |  Done  |
-|   6   | Files + profile                                                           |   —    |
+|   6   | Files + profile                                                           |  Done  |
 |   7   | Real-time + chat                                                          |   —    |
 |   8   | Notifications + global search                                             |   —    |
 |   9   | Meetings                                                                  |   —    |
@@ -250,6 +250,26 @@ Drag & drop (`features/tasks/components/KanbanBoard.tsx`, dnd-kit):
 - Cards the user can't move (`can.move`) don't drag; dropping into / out of Completed without
   `can.complete` is refused with a message, before any request.
 - The "All Projects" board only moves cards between columns (positions are per project).
+
+### Files
+
+- Lists: project files (its own + its tasks'), task files (inside the task details), my files.
+- Upload: `multipart/form-data` with `files[]` — up to 10 files, 20 MB each, allowed extensions
+  only (checked before sending, and again by the API).
+- Download / preview only through the signed `download_url` / `preview_url` from the API
+  (valid 30 minutes). File lists refresh every 20 minutes and when the tab regains focus, so a
+  link on screen is never expired. Images and PDFs open inline; everything else downloads.
+- Delete: shown when the API says `can.delete` (the uploader, or a manager).
+
+### Profile
+
+| Route        | Tabs                             | Endpoints                                                                                                                                        |
+| ------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/profile`   | Overview, Tasks, Files, Settings | `GET/PUT /profile`, `POST/DELETE /profile/avatar`, `PUT /profile/password`, `GET /profile/files`, `GET /tasks?mine=1`, `GET /reports/users/{me}` |
+| `/users/:id` | Overview, Tasks (read-only)      | `GET /users/{id}`, `GET /tasks?assignee_id=`, `GET /reports/users/{id}` (hidden on 403)                                                          |
+
+Saving the profile or the photo updates the signed-in user at once (top bar). Changing the
+password signs out other devices; Google-only accounts set a password without the current one.
 
 ### UI kit
 

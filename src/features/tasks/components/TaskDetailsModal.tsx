@@ -13,6 +13,7 @@ import {
   Select,
   Skeleton,
 } from '@/components/ui'
+import { TaskFiles } from '@/features/files/components/TaskFiles'
 import { daysFromToday, formatDate, formatDue } from '@/lib/format'
 import { notify } from '@/lib/notify'
 import { cn } from '@/lib/utils'
@@ -200,6 +201,10 @@ function TaskDetails({ task }: { task: Task }) {
         {/* New key when the saved value changes, so the slider starts from it again. */}
         <ProgressControl key={`${task.id}-${task.progress}`} task={task} />
         <StatusControl task={task} />
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <TaskFiles taskId={task.id} taskTitle={task.title} />
       </div>
     </div>
   )

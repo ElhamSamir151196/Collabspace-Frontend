@@ -55,8 +55,29 @@ const projectPages = {
   tasks: async () => ({
     Component: (await import('@/features/projects/pages/ProjectTasksPage')).ProjectTasksPage,
   }),
+  files: async () => ({
+    Component: (await import('@/features/projects/pages/ProjectFilesPage')).ProjectFilesPage,
+  }),
   members: async () => ({
     Component: (await import('@/features/projects/pages/ProjectMembersPage')).ProjectMembersPage,
+  }),
+}
+
+const profilePages = {
+  layout: async () => ({
+    Component: (await import('@/features/profile/pages/ProfileLayout')).ProfileLayout,
+  }),
+  overview: async () => ({
+    Component: (await import('@/features/profile/pages/ProfileOverviewPage')).ProfileOverviewPage,
+  }),
+  tasks: async () => ({
+    Component: (await import('@/features/profile/pages/ProfileTasksPage')).ProfileTasksPage,
+  }),
+  files: async () => ({
+    Component: (await import('@/features/profile/pages/ProfileFilesPage')).ProfileFilesPage,
+  }),
+  settings: async () => ({
+    Component: (await import('@/features/profile/pages/ProfileSettingsPage')).ProfileSettingsPage,
   }),
 }
 
@@ -111,10 +132,7 @@ export const router = createBrowserRouter([
                       { index: true, lazy: projectPages.overview },
                       { path: 'tasks', lazy: projectPages.tasks },
                       { path: 'teams', lazy: projectPages.teams },
-                      {
-                        path: 'files',
-                        element: <PlaceholderPage title="Files" phase={6} inTab />,
-                      },
+                      { path: 'files', lazy: projectPages.files },
                       { path: 'members', lazy: projectPages.members },
                     ],
                   },
@@ -126,7 +144,24 @@ export const router = createBrowserRouter([
                   Component: (await import('@/features/tasks/pages/TasksPage')).TasksPage,
                 }),
               },
-              { path: 'profile/*', element: <PlaceholderPage title="Profile" phase={6} /> },
+              {
+                path: 'profile',
+                lazy: profilePages.layout,
+                children: [
+                  { index: true, lazy: profilePages.overview },
+                  { path: 'tasks', lazy: profilePages.tasks },
+                  { path: 'files', lazy: profilePages.files },
+                  { path: 'settings', lazy: profilePages.settings },
+                ],
+              },
+              {
+                path: 'users/:id',
+                lazy: profilePages.layout,
+                children: [
+                  { index: true, lazy: profilePages.overview },
+                  { path: 'tasks', lazy: profilePages.tasks },
+                ],
+              },
               { path: 'chats/*', element: <PlaceholderPage title="Chats" phase={7} /> },
               {
                 path: 'notifications',
