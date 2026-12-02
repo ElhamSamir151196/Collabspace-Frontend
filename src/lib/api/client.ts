@@ -1,5 +1,6 @@
 import axios, { isAxiosError } from 'axios'
 import type { AxiosRequestConfig } from 'axios'
+import { currentSocketId } from '@/lib/echo'
 import { env } from '@/lib/env'
 import { notify } from '@/lib/notify'
 import type { ApiEnvelope, ApiMeta, Paginated } from '@/types/api'
@@ -57,6 +58,9 @@ http.interceptors.request.use((config) => {
   if (token) {
     config.headers.set('Authorization', `Bearer ${token}`)
   }
+  // Lets the API skip this browser tab when it broadcasts the change ("toOthers").
+  const socketId = currentSocketId()
+  if (socketId) config.headers.set('X-Socket-ID', socketId)
   return config
 })
 

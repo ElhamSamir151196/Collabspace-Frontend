@@ -1,4 +1,5 @@
 import { tokenStorage } from '@/lib/api'
+import { disconnectEcho } from '@/lib/echo'
 import { toApiError } from '@/lib/api/errors'
 import { queryClient } from '@/lib/query-client'
 import { authApi } from './api'
@@ -24,6 +25,7 @@ export function startSession(session: AuthSession): void {
 
 /** Forgets the session locally (token, cached data, user). */
 export function endSession(options?: { signedOut?: boolean }): void {
+  disconnectEcho()
   tokenStorage.clear()
   queryClient.clear()
   useAuthStore.getState().setGuest(options)

@@ -162,7 +162,21 @@ export const router = createBrowserRouter([
                   { path: 'tasks', lazy: profilePages.tasks },
                 ],
               },
-              { path: 'chats/*', element: <PlaceholderPage title="Chats" phase={7} /> },
+              {
+                path: 'chats',
+                lazy: async () => ({
+                  Component: (await import('@/features/chat/pages/ChatsLayout')).ChatsLayout,
+                }),
+                children: [
+                  {
+                    path: ':id',
+                    lazy: async () => ({
+                      Component: (await import('@/features/chat/pages/ConversationPage'))
+                        .ConversationPage,
+                    }),
+                  },
+                ],
+              },
               {
                 path: 'notifications',
                 element: <PlaceholderPage title="Notifications" phase={8} />,

@@ -1,6 +1,8 @@
 import { Outlet } from 'react-router'
 import { useSignOut } from '@/features/auth/hooks'
 import { useAuthStore } from '@/features/auth/store'
+import { useUnreadCount } from '@/features/chat/hooks'
+import { RealtimeBridge } from '../RealtimeBridge'
 import { TopBar } from './TopBar'
 import type { LayoutUser } from './types'
 
@@ -8,6 +10,7 @@ import type { LayoutUser } from './types'
 export function AppLayout() {
   const user = useAuthStore((state) => state.user)
   const signOut = useSignOut()
+  const unreadChats = useUnreadCount(Boolean(user))
 
   const layoutUser: LayoutUser | null = user && {
     name: user.name,
@@ -27,7 +30,8 @@ export function AppLayout() {
       >
         Skip to content
       </a>
-      <TopBar user={layoutUser} onSignOut={handleSignOut} />
+      <RealtimeBridge />
+      <TopBar user={layoutUser} unreadChats={unreadChats.data ?? 0} onSignOut={handleSignOut} />
       <main id="main-content" className="mx-auto max-w-[1440px] px-4 py-6 md:px-6">
         <Outlet />
       </main>

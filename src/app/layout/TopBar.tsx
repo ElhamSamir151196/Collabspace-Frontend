@@ -20,10 +20,12 @@ export interface TopBarProps {
   user: LayoutUser | null
   /** Unread notifications; shows the red dot when > 0. */
   unreadNotifications?: number
+  /** Unread chat messages; shown as a count on "Chats". */
+  unreadChats?: number
   onSignOut?: () => void
 }
 
-export function TopBar({ user, unreadNotifications = 0, onSignOut }: TopBarProps) {
+export function TopBar({ user, unreadNotifications = 0, unreadChats = 0, onSignOut }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -60,6 +62,12 @@ export function TopBar({ user, unreadNotifications = 0, onSignOut }: TopBarProps
               }
             >
               {item.label}
+              {item.to === '/chats' && unreadChats > 0 && (
+                <span className="ms-1.5 inline-flex min-w-4 justify-center rounded-full bg-danger px-1 text-[10px] leading-4 text-white">
+                  {unreadChats > 99 ? '99+' : unreadChats}
+                  <span className="sr-only"> unread</span>
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

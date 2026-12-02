@@ -19,7 +19,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   4   | Projects + teams                                                          |  Done  |
 |   5   | Tasks + Kanban                                                            |  Done  |
 |   6   | Files + profile                                                           |  Done  |
-|   7   | Real-time + chat                                                          |   —    |
+|   7   | Real-time + chat                                                          |  Done  |
 |   8   | Notifications + global search                                             |   —    |
 |   9   | Meetings                                                                  |   —    |
 |  10   | Reports + PDF export                                                      |   —    |
@@ -270,6 +270,38 @@ Drag & drop (`features/tasks/components/KanbanBoard.tsx`, dnd-kit):
 
 Saving the profile or the photo updates the signed-in user at once (top bar). Changing the
 password signs out other devices; Google-only accounts set a password without the current one.
+
+### Real-time (Laravel Reverb)
+
+`lib/echo.ts` opens one WebSocket after sign-in and closes it on sign-out; private and presence
+channels are authorized by `POST /api/broadcasting/auth` with the user's Bearer token. Every API
+request carries `X-Socket-ID`, so the API's `toOthers()` never sends a user's own change back.
+
+`app/RealtimeBridge.tsx` (mounted once in the layout) listens to:
+
+| Channel                                        | Events                                                                        | Effect                                             |
+| ---------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------- |
+| `presence online`                              | here / joining / leaving                                                      | online dots (`useIsOnline(id)`)                    |
+| `private conversation.{id}` (each of my chats) | `.message.sent`, `.message.updated`, `.message.deleted`, `.conversation.read` | timeline, threads, chat list, unread badge, "Seen" |
+| `private App.Models.User.{id}`                 | `.message.sent`                                                               | reloads the list when a new direct chat appears    |
+
+Events update the TanStack Query cache directly (`features/chat/cache.ts`); nothing is refetched.
+Broadcasts go through the backend queue, so `php artisan queue:work` must be running.
+
+### Chat
+
+| Route        | Page                                                                                   | Endpoints                                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/chats`     | Inbox (direct) and Project Chats (channels grouped by project), filter, New chat       | `GET /conversations`, `POST /conversations/direct`                                                                                                               |
+| `/chats/:id` | Timeline (cursor pages, "Load older"), composer, threads, edit / delete, read receipts | `GET /conversations/{id}`, `GET/POST /conversations/{id}/messages`, `PATCH/DELETE /messages/{id}`, `GET /messages/{id}/replies`, `POST /conversations/{id}/read` |
+| top bar      | Unread count on "Chats"                                                                | `GET /conversations/unread-count`                                                                                                                                |
+
+- Sending is optimistic ("Sending…", then the real message; "Not sent · Retry · Discard" on error).
+- Composer: Enter sends, Shift+Enter new line, 📎 files (same limits as uploads), `@` opens a list
+  of people to mention (`mention_ids` = the people whose `@Name` is still in the text).
+- The timeline opens at the newest message and only follows new ones when the reader is at the
+  bottom; "Load older" keeps the reading position.
+- Messages that arrive live have no `can`; the author may edit / delete their own.
 
 ### UI kit
 
