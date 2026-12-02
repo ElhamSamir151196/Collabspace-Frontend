@@ -17,7 +17,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   2   | Auth (sign in / up, Google, forgot / reset password, guards, permissions) |  Done  |
 |   3   | Dashboard                                                                 |  Done  |
 |   4   | Projects + teams                                                          |  Done  |
-|   5   | Tasks + Kanban                                                            |   —    |
+|   5   | Tasks + Kanban                                                            |  Done  |
 |   6   | Files + profile                                                           |   —    |
 |   7   | Real-time + chat                                                          |   —    |
 |   8   | Notifications + global search                                             |   —    |
@@ -227,6 +227,29 @@ for color-blind separation and contrast.
 - AI insights load only when asked ("Generate insights"): each one is an AI call (the backend
   caches it 60 minutes).
 - A 422 without field errors (e.g. "This team still has tasks in the project") is shown as a toast.
+
+### Tasks & Kanban
+
+| Route                            | Page                                                                           | Endpoints                                                                                       |
+| -------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `/tasks?project=&scope=&search=` | Board for one project, or every project at once                                | `GET /projects/{slug}/board`, `GET /tasks`                                                      |
+| `/projects/:slug/tasks`          | The same board inside the project                                              | `GET /projects/{slug}/board`                                                                    |
+| (modal)                          | Create / Edit Task (team, status, priority, dates, assignees, reviewer, files) | `POST /projects/{slug}/tasks`, `PATCH /tasks/{id}`                                              |
+| (modal)                          | Task details: progress slider, "Move to", edit, delete                         | `GET /tasks/{id}`, `PATCH /tasks/{id}/progress`, `PATCH /tasks/{id}/move`, `DELETE /tasks/{id}` |
+
+Scope filter: `mine` (My Tasks), `team-<id>` (a team of the selected project), `all`.
+
+Drag & drop (`features/tasks/components/KanbanBoard.tsx`, dnd-kit):
+
+- Mouse / touch: a drag starts after 6px, so clicks stay clicks. Keyboard: Tab to a card,
+  Space to pick it up, ← / → to change column, ↑ / ↓ to reorder, Space to drop, Esc to cancel.
+  Screen readers hear each step.
+- `position` sent to the API is the index in the **whole** column of the project (the board may
+  be filtered), so it is taken from the card dropped on; a drop on a column puts it at the end.
+- The move is optimistic (the card moves at once) and rolls back if the API refuses.
+- Cards the user can't move (`can.move`) don't drag; dropping into / out of Completed without
+  `can.complete` is refused with a message, before any request.
+- The "All Projects" board only moves cards between columns (positions are per project).
 
 ### UI kit
 

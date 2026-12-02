@@ -38,22 +38,42 @@ export function useProjectOptions() {
   })
 }
 
-export function useProject(slug: string) {
-  return useQuery({ queryKey: projectKeys.detail(slug), queryFn: () => projectsApi.get(slug) })
+/** Projects for pickers keyed by slug (the task board needs the slug). */
+export function useProjectChoices() {
+  const params: ProjectListParams = { per_page: 100, sort: 'name' }
+  return useQuery({
+    queryKey: projectKeys.list(params),
+    queryFn: () => projectsApi.list(params),
+    select: (page) => page.items,
+    staleTime: 5 * 60_000,
+  })
 }
 
-export function useProjectTeams(slug: string) {
-  return useQuery({ queryKey: projectKeys.teams(slug), queryFn: () => projectsApi.teams(slug) })
+export function useProject(slug: string, enabled = true) {
+  return useQuery({
+    queryKey: projectKeys.detail(slug),
+    queryFn: () => projectsApi.get(slug),
+    enabled: enabled && slug !== '',
+  })
+}
+
+export function useProjectTeams(slug: string, enabled = true) {
+  return useQuery({
+    queryKey: projectKeys.teams(slug),
+    queryFn: () => projectsApi.teams(slug),
+    enabled,
+  })
 }
 
 export function useProjectGuests(slug: string) {
   return useQuery({ queryKey: projectKeys.guests(slug), queryFn: () => projectsApi.guests(slug) })
 }
 
-export function useProjectMembers(slug: string) {
+export function useProjectMembers(slug: string, enabled = true) {
   return useQuery({
     queryKey: projectKeys.members(slug),
     queryFn: () => projectsApi.members(slug),
+    enabled,
   })
 }
 

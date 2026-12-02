@@ -52,6 +52,9 @@ const projectPages = {
   teams: async () => ({
     Component: (await import('@/features/projects/pages/ProjectTeamsPage')).ProjectTeamsPage,
   }),
+  tasks: async () => ({
+    Component: (await import('@/features/projects/pages/ProjectTasksPage')).ProjectTasksPage,
+  }),
   members: async () => ({
     Component: (await import('@/features/projects/pages/ProjectMembersPage')).ProjectMembersPage,
   }),
@@ -106,10 +109,7 @@ export const router = createBrowserRouter([
                     lazy: projectPages.layout,
                     children: [
                       { index: true, lazy: projectPages.overview },
-                      {
-                        path: 'tasks',
-                        element: <PlaceholderPage title="Tasks" phase={5} inTab />,
-                      },
+                      { path: 'tasks', lazy: projectPages.tasks },
                       { path: 'teams', lazy: projectPages.teams },
                       {
                         path: 'files',
@@ -120,7 +120,12 @@ export const router = createBrowserRouter([
                   },
                 ],
               },
-              { path: 'tasks', element: <PlaceholderPage title="Tasks" phase={5} /> },
+              {
+                path: 'tasks',
+                lazy: async () => ({
+                  Component: (await import('@/features/tasks/pages/TasksPage')).TasksPage,
+                }),
+              },
               { path: 'profile/*', element: <PlaceholderPage title="Profile" phase={6} /> },
               { path: 'chats/*', element: <PlaceholderPage title="Chats" phase={7} /> },
               {

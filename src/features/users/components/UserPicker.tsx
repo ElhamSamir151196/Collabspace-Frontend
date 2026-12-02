@@ -16,6 +16,11 @@ export interface UserPickerProps {
   label: string
   placeholder?: string
   disabled?: boolean
+  /**
+   * Pick from this list (filtered by name here) instead of searching every user,
+   * e.g. the project members for task assignees.
+   */
+  options?: UserSummary[]
 }
 
 /**
@@ -30,6 +35,7 @@ export function UserPicker({
   label,
   placeholder = 'Search people',
   disabled,
+  options: fixedOptions,
 }: UserPickerProps) {
   const id = useId()
   const listId = `${id}-list`
@@ -38,10 +44,15 @@ export function UserPicker({
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const term = useDebouncedValue(text.trim(), 250)
-  const results = useUserSearch(term, open)
+  const results = useUserSearch(term, open && fixedOptions === undefined)
 
   const hidden = new Set([...excludeIds, ...value.map((user) => user.id)])
-  const options = (results.data ?? []).filter((user) => !hidden.has(user.id))
+  const candidates =
+    fixedOptions?.filter((user) => user.name.toLowerCase().includes(term.toLowerCase())) ??
+    results.data ??
+    []
+  const options = candidates.filter((user) => !hidden.has(user.id))
+  const searching = fixedOptions === undefined && results.isPending
 
   const pick = (user: UserSummary) => {
     onChange([...value, user])
@@ -113,7 +124,7 @@ export function UserPicker({
             aria-label={label}
             className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-lg"
           >
-            {results.isPending ? (
+            {searching ? (
               <p className="px-3 py-2 text-xs text-muted">Searching…</p>
             ) : options.length === 0 ? (
               <p className="px-3 py-2 text-xs text-muted">No people found</p>
