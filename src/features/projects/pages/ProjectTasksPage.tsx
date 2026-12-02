@@ -21,7 +21,10 @@ export function ProjectTasksPage() {
   const scope: TaskScope = isTaskScope(rawScope) ? rawScope : 'all'
 
   const canCreate = usePermission('tasks.manage') && project.can.update
-  const [openTaskId, setOpenTaskId] = useState<number | null>(null)
+  // The open task lives in the URL (?task=12), so notification links and shared links open it.
+  const openTaskId = Number(params.get('task')) || null
+  const setOpenTaskId = (id: number | null) =>
+    set('task', id ? String(id) : undefined, { resetPage: false })
   const [newTaskStatus, setNewTaskStatus] = useState<TaskStatus | null>(null)
 
   return (

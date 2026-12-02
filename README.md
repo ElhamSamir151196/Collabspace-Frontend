@@ -20,7 +20,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   5   | Tasks + Kanban                                                            |  Done  |
 |   6   | Files + profile                                                           |  Done  |
 |   7   | Real-time + chat                                                          |  Done  |
-|   8   | Notifications + global search                                             |   —    |
+|   8   | Notifications + global search                                             |  Done  |
 |   9   | Meetings                                                                  |   —    |
 |  10   | Reports + PDF export                                                      |   —    |
 |  11   | AI assistant + admin                                                      |   —    |
@@ -302,6 +302,33 @@ Broadcasts go through the backend queue, so `php artisan queue:work` must be run
 - The timeline opens at the newest message and only follows new ones when the reader is at the
   bottom; "Load older" keeps the reading position.
 - Messages that arrive live have no `can`; the author may edit / delete their own.
+
+### Notifications
+
+| Route            | Page                                                                   | Endpoints                                                                                |
+| ---------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| top bar (bell)   | Unread badge, latest 8 in a popover, "Mark all as read"                | `GET /notifications/unread-count`, `GET /notifications`, `PATCH /notifications/read-all` |
+| `/notifications` | All / Unread (`?filter=unread`), by kind (`?kind=`), mark read, delete | `GET /notifications`, `PATCH /notifications/{id}/read`, `DELETE /notifications/{id}`     |
+
+- New notifications arrive on `private App.Models.User.{id}` (`.notification()`): they go on top of
+  the cached lists, the badge goes up, and a toast offers "Open".
+- Opening a notification marks it read and goes to its target (project, task details via
+  `?task=`, meeting, chat). Team notifications have no page, so they are not links.
+- Read / read-all / delete are optimistic and roll back on error; read items leave "Unread" lists.
+
+### Search
+
+| Route              | Page                                                                      | Endpoints                                                              |
+| ------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| top bar            | Combobox: recent searches, then suggestions per section while typing      | `GET /search?limit=3&save=0`, `GET /search/history`                    |
+| `/search?q=&type=` | Results grouped by section (up to 20 each), section filter, recent search | `GET /search`, `DELETE /search/history/{id}`, `DELETE /search/history` |
+
+- Search starts at 2 characters (debounced). Suggestions are not saved; Enter or the results page saves
+  the query to "Recent Searches".
+- Keyboard: ↑ / ↓ to move, Enter to open, Esc to close. On small screens the top bar shows a link to
+  `/search` instead of the box.
+- The open task in `/tasks` and `/projects/:slug/tasks` is in the URL (`?task=`), so search results
+  and notifications can open it directly.
 
 ### UI kit
 

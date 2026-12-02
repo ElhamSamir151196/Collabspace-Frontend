@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import { useAuthStore } from '@/features/auth/store'
 import { bumpConversation, chatKeys, removeMessage, upsertMessage } from '@/features/chat/cache'
 import { useConversations } from '@/features/chat/hooks'
@@ -9,8 +10,12 @@ import type {
   MessageDeletedEvent,
   MessageEvent,
 } from '@/features/chat/types'
+import { addLiveNotification } from '@/features/notifications/hooks'
+import { notificationLink } from '@/features/notifications/links'
+import type { AppNotification } from '@/features/notifications/types'
 import { usePresenceStore } from '@/features/realtime/presence'
 import { connectEcho, getEcho, realtimeEnabled } from '@/lib/echo'
+import { notify } from '@/lib/notify'
 import type { Paginated } from '@/types/api'
 
 interface OnlineMember {
@@ -23,12 +28,14 @@ interface OnlineMember {
  * Live updates for the signed-in user (rendered once, in the app layout):
  * - presence "online": who is connected (green dots)
  * - private conversation.{id} for each of my chats: messages and read receipts
- * - private App.Models.User.{id}: a direct chat that isn't in my list yet
+ * - private App.Models.User.{id}: notifications (toast + bell), and a direct chat that
+ *   isn't in my list yet
  * Every event updates the TanStack Query cache directly; nothing is refetched.
  */
 export function RealtimeBridge() {
   const user = useAuthStore((state) => state.user)
   const client = useQueryClient()
+  const navigate = useNavigate()
   const conversations = useConversations()
   const conversationIds = (conversations.data?.items ?? []).map((item) => item.id).join(',')
 
@@ -47,6 +54,15 @@ export function RealtimeBridge() {
 
     echo
       .private(`App.Models.User.${user.id}`)
+      // Laravel notifications (database + broadcast): same shape as GET /notifications.
+      .notification((notification: AppNotification) => {
+        addLiveNotification(client, notification)
+        const link = notificationLink(notification.target)
+        notify.message(notification.title ?? 'New notification', {
+          description: notification.message ?? undefined,
+          action: link ? { label: 'Open', onClick: () => void navigate(link) } : undefined,
+        })
+      })
       .listen('.message.sent', ({ message }: MessageEvent) => {
         const list = client.getQueryData<Paginated<Conversation>>(chatKeys.conversations())
         // Known chats are handled by their own channel below; a new one needs the list again.
@@ -61,7 +77,7 @@ export function RealtimeBridge() {
       echo.leave(`App.Models.User.${user.id}`)
       usePresenceStore.getState().clear()
     }
-  }, [user, client])
+  }, [user, client, navigate])
 
   // One channel per chat in my list; follows the list as chats appear or disappear.
   useEffect(() => {

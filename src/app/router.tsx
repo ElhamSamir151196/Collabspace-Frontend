@@ -179,9 +179,17 @@ export const router = createBrowserRouter([
               },
               {
                 path: 'notifications',
-                element: <PlaceholderPage title="Notifications" phase={8} />,
+                lazy: async () => ({
+                  Component: (await import('@/features/notifications/pages/NotificationsPage'))
+                    .NotificationsPage,
+                }),
               },
-              { path: 'search', element: <PlaceholderPage title="Search" phase={8} /> },
+              {
+                path: 'search',
+                lazy: async () => ({
+                  Component: (await import('@/features/search/pages/SearchPage')).SearchPage,
+                }),
+              },
               { path: 'meetings/*', element: <PlaceholderPage title="Meetings" phase={9} /> },
               { path: 'reports', element: <PlaceholderPage title="Reports" phase={10} /> },
               { path: 'ai/*', element: <PlaceholderPage title="AI Assistant" phase={11} /> },

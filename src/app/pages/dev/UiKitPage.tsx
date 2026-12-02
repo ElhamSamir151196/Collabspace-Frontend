@@ -74,11 +74,7 @@ export function UiKitPage() {
       <div className="grid gap-6">
         <Section title="Top bar (signed in as an admin)">
           <div className="overflow-hidden rounded-lg border border-border">
-            <TopBar
-              user={sampleUser}
-              unreadNotifications={3}
-              onSignOut={() => notify.info('Sign out clicked')}
-            />
+            <TopBar user={sampleUser} onSignOut={() => notify.info('Sign out clicked')} />
           </div>
         </Section>
 

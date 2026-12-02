@@ -29,7 +29,10 @@ export function TasksPage() {
   const canManageTasks = usePermission('tasks.manage')
   const canCreate = Boolean(slug) && canManageTasks && (project.data?.can.update ?? false)
 
-  const [openTaskId, setOpenTaskId] = useState<number | null>(null)
+  // The open task lives in the URL (?task=12), so notification links and shared links open it.
+  const openTaskId = Number(params.get('task')) || null
+  const setOpenTaskId = (id: number | null) =>
+    set('task', id ? String(id) : undefined, { resetPage: false })
   const [newTaskStatus, setNewTaskStatus] = useState<TaskStatus | null>(null)
 
   const filters = { ...scopeToFilters(scope), search: search.value || undefined }

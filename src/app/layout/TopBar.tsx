@@ -1,7 +1,6 @@
-import { Bell, LogOut, Menu, Search, UserRound } from 'lucide-react'
+import { LogOut, Menu, Search, UserRound } from 'lucide-react'
 import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import {
   Avatar,
   Button,
@@ -10,6 +9,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from '@/components/ui'
+import { NotificationBell } from '@/features/notifications/components/NotificationBell'
+import { GlobalSearchBox } from '@/features/search/components/GlobalSearchBox'
 import { cn } from '@/lib/utils'
 import { MobileNav } from './MobileNav'
 import { adminNavigation, assistantNavigation, mainNavigation } from './navigation'
@@ -18,14 +19,12 @@ import type { LayoutUser } from './types'
 export interface TopBarProps {
   /** null = nobody signed in (until Phase 2 wires the auth store). */
   user: LayoutUser | null
-  /** Unread notifications; shows the red dot when > 0. */
-  unreadNotifications?: number
   /** Unread chat messages; shown as a count on "Chats". */
   unreadChats?: number
   onSignOut?: () => void
 }
 
-export function TopBar({ user, unreadNotifications = 0, unreadChats = 0, onSignOut }: TopBarProps) {
+export function TopBar({ user, unreadChats = 0, onSignOut }: TopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -75,23 +74,8 @@ export function TopBar({ user, unreadNotifications = 0, unreadChats = 0, onSignO
         <div className="ms-auto flex items-center gap-2">
           <SearchBox />
 
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            aria-label={
-              unreadNotifications > 0
-                ? `Notifications, ${unreadNotifications} unread`
-                : 'Notifications'
-            }
-          >
-            <Link to="/notifications" className="relative">
-              <Bell />
-              {unreadNotifications > 0 && (
-                <span className="absolute end-2 top-2 size-2 rounded-full bg-danger ring-2 ring-surface" />
-              )}
-            </Link>
-          </Button>
+          {/* Signed-in only: the bell loads the user's notifications. */}
+          {user && <NotificationBell />}
 
           {user ? (
             <UserMenu user={user} onSignOut={onSignOut} />
@@ -108,36 +92,11 @@ export function TopBar({ user, unreadNotifications = 0, unreadChats = 0, onSignO
   )
 }
 
-/** Desktop: inline search box. Mobile: icon that opens the search page. Enter → /search?q=… */
+/** Desktop: the global search box. Mobile: an icon that opens the search page. */
 function SearchBox() {
-  const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const q = query.trim()
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`)
-  }
-
   return (
     <>
-      <form role="search" onSubmit={submit} className="relative hidden md:block">
-        <label htmlFor="global-search" className="sr-only">
-          Search
-        </label>
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted"
-        />
-        <input
-          id="global-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search"
-          className="h-9 w-56 rounded-full bg-surface-muted ps-9 pe-3 text-sm placeholder:text-muted focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none xl:w-64"
-        />
-      </form>
+      <GlobalSearchBox />
       <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Search">
         <Link to="/search">
           <Search />
