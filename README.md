@@ -23,7 +23,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   8   | Notifications + global search                                             |  Done  |
 |   9   | Meetings                                                                  |  Done  |
 |  10   | Reports + PDF export                                                      |  Done  |
-|  11   | AI assistant + admin                                                      |   —    |
+|  11   | AI assistant + admin                                                      |  Done  |
 |  12   | Hardening (responsive, a11y, code-splitting, tests)                       |   —    |
 |  13   | Deployment                                                                |   —    |
 
@@ -362,6 +362,30 @@ Broadcasts go through the backend queue, so `php artisan queue:work` must be run
 - Every chart has "Show as table" with the exact numbers.
 - PDFs download through the signed `download_url` (no token, valid 30 minutes); the list
   refreshes its links every 20 minutes.
+
+### AI assistant
+
+| Route     | Page                                                                                         | Endpoints                                                                   |
+| --------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `/ai`     | "Hi There 👋", suggestions, composer; the first question creates the chat and opens it       | `GET /ai/status`, `POST /ai/conversations`                                  |
+| `/ai/:id` | The chat: my questions, answers in Markdown (no raw HTML) with Copy; saved chats on the side | `GET/DELETE /ai/conversations/{id}`, `POST /ai/conversations/{id}/messages` |
+
+- Enter sends, Shift+Enter is a new line. The question shows at once with "•••" while the answer
+  is written; on error it is taken out and the text goes back into the composer.
+- When an admin turns AI off, the page says so instead of the chat.
+
+### Admin
+
+| Route                 | Permission          | Page                                                                                        | Endpoints                                                                         |
+| --------------------- | ------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `/admin/users`        | `users.manage`      | Search, role / status filters, new / edit user, change role, activate / deactivate, delete  | `/admin/users*`, `PATCH /admin/users/{id}/role`, `PATCH /admin/users/{id}/status` |
+| `/admin/teams`        | `teams.manage`      | New / edit / delete team (name, description, color), members: add, position, leader, remove | `/teams*`, `/teams/{team}/members*`                                               |
+| `/admin/activity-log` | `activity-log.view` | Who did what, filters (search, type, event, dates), "Show changes" (before / after)         | `GET /admin/activity-log`                                                         |
+| `/admin/ai-settings`  | `ai.configure`      | AI on / off, provider, model, the data the AI may read                                      | `GET/PUT /admin/ai-settings`                                                      |
+
+- An admin can't change their own role or status or delete themselves (the API refuses it too).
+- The activity type filter uses `log` (projects, tasks, teams, meetings, users).
+- AI settings send only the fields that changed.
 
 ### UI kit
 

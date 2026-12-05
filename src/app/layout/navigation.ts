@@ -9,6 +9,7 @@ import {
   PieChart,
   Settings2,
   Users,
+  UsersRound,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -35,6 +36,7 @@ export const assistantNavigation: NavItem = { label: 'AI Assistant', to: '/ai', 
 /** Admin pages (shown to admins only, from Phase 2). */
 export const adminNavigation: NavItem[] = [
   { label: 'Users', to: '/admin/users', icon: Users },
+  { label: 'Teams', to: '/admin/teams', icon: UsersRound },
   { label: 'Activity log', to: '/admin/activity-log', icon: Activity },
   { label: 'AI settings', to: '/admin/ai-settings', icon: Settings2 },
 ]

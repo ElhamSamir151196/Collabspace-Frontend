@@ -3,7 +3,6 @@ import type { RouteObject } from 'react-router'
 import { GuestOnly, RequireAuth, RequirePermission, SessionGate } from './guards'
 import { AppLayout } from './layout/AppLayout'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
 
 /** Developer-only pages; left out of production builds. */
@@ -209,22 +208,62 @@ export const router = createBrowserRouter([
                   Component: (await import('@/features/reports/pages/ReportsPage')).ReportsPage,
                 }),
               },
-              { path: 'ai/*', element: <PlaceholderPage title="AI Assistant" phase={11} /> },
+              {
+                path: 'ai',
+                lazy: async () => ({
+                  Component: (await import('@/features/ai/pages/AiLayout')).AiLayout,
+                }),
+                children: [
+                  {
+                    index: true,
+                    lazy: async () => ({
+                      Component: (await import('@/features/ai/pages/AiChatPages')).AiNewChatPage,
+                    }),
+                  },
+                  {
+                    path: ':id',
+                    lazy: async () => ({
+                      Component: (await import('@/features/ai/pages/AiChatPages')).AiChatPage,
+                    }),
+                  },
+                ],
+              },
               {
                 path: 'admin',
                 children: [
                   {
                     element: <RequirePermission permission="users.manage" />,
                     children: [
-                      { path: 'users/*', element: <PlaceholderPage title="Users" phase={11} /> },
+                      {
+                        path: 'users',
+                        lazy: async () => ({
+                          Component: (await import('@/features/admin/pages/AdminUsersPage'))
+                            .AdminUsersPage,
+                        }),
+                      },
+                    ],
+                  },
+                  {
+                    element: <RequirePermission permission="teams.manage" />,
+                    children: [
+                      {
+                        path: 'teams',
+                        lazy: async () => ({
+                          Component: (await import('@/features/teams/pages/TeamsAdminPage'))
+                            .TeamsAdminPage,
+                        }),
+                      },
                     ],
                   },
                   {
                     element: <RequirePermission permission="activity-log.view" />,
                     children: [
                       {
-                        path: 'activity-log/*',
-                        element: <PlaceholderPage title="Activity log" phase={11} />,
+                        path: 'activity-log',
+                        lazy: async () => ({
+                          Component: (await import('@/features/admin/pages/ActivityLogPage'))
+                            .ActivityLogPage,
+                        }),
                       },
                     ],
                   },
@@ -233,7 +272,10 @@ export const router = createBrowserRouter([
                     children: [
                       {
                         path: 'ai-settings',
-                        element: <PlaceholderPage title="AI settings" phase={11} />,
+                        lazy: async () => ({
+                          Component: (await import('@/features/admin/pages/AiSettingsPage'))
+                            .AiSettingsPage,
+                        }),
                       },
                     ],
                   },

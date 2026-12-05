@@ -5,6 +5,7 @@ import { Avatar, Badge, Button, ConfirmDialog, EmptyState } from '@/components/u
 import type { BadgeTone } from '@/components/ui'
 import { useProjectMembers } from '@/features/projects/hooks'
 import { UserPicker } from '@/features/users/components/UserPicker'
+import { notifyFieldErrors } from '@/lib/forms'
 import { notify } from '@/lib/notify'
 import type { UserSummary } from '@/types/models'
 import { useAddMeetingParticipants, useRemoveMeetingParticipant } from '../hooks'
@@ -105,6 +106,7 @@ function InviteForm({ meeting, projectSlug }: { meeting: Meeting; projectSlug: s
           notify.success(message ?? 'Participants invited.')
           setPeople([])
         },
+        onError: notifyFieldErrors,
       },
     )
 

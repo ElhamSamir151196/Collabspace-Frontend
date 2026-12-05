@@ -1,5 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { toApiError } from '@/lib/api/errors'
+import { notify } from '@/lib/notify'
 
 /**
  * Puts a 422 response's `errors.{field}[0]` on the matching React Hook Form fields.
@@ -32,4 +33,14 @@ export function applyServerErrors<T extends FieldValues>(
     first = false
   }
   return true
+}
+
+/**
+ * For actions without form fields (e.g. "Add" people): a 422 with field errors would show
+ * nowhere (the API client only toasts 422s without fields), so its first message becomes a toast.
+ */
+export function notifyFieldErrors(error: unknown): void {
+  const apiError = toApiError(error)
+  const first = Object.values(apiError.errors)[0]?.[0]
+  if (apiError.status === 422 && first) notify.error(first)
 }

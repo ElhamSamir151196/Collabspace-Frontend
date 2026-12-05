@@ -17,6 +17,9 @@ export interface Team {
   color: string | null
   members_count?: number
   leader?: TeamMember | null
+  /** On GET /teams/{id} and after create / update. */
+  members?: TeamMember[]
+  created_by?: UserSummary | null
   created_at: IsoDateTime | null
   updated_at: IsoDateTime | null
 }
@@ -28,4 +31,18 @@ export interface WorkloadMember extends TeamMember {
   open: number
   overdue: number
   completion_rate: number
+}
+
+/** POST /teams, PUT /teams/{id} (teams.manage). `color`: "#RRGGBB". */
+export interface TeamValues {
+  name: string
+  description?: string | null
+  color?: string | null
+}
+
+/** One person in POST /teams/{id}/members. Only one leader per team. */
+export interface TeamMemberValues {
+  user_id: number
+  position?: string | null
+  is_leader?: boolean
 }
