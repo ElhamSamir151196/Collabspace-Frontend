@@ -203,7 +203,12 @@ export const router = createBrowserRouter([
                     .MeetingDetailsPage,
                 }),
               },
-              { path: 'reports', element: <PlaceholderPage title="Reports" phase={10} /> },
+              {
+                path: 'reports',
+                lazy: async () => ({
+                  Component: (await import('@/features/reports/pages/ReportsPage')).ReportsPage,
+                }),
+              },
               { path: 'ai/*', element: <PlaceholderPage title="AI Assistant" phase={11} /> },
               {
                 path: 'admin',

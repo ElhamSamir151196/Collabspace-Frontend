@@ -22,7 +22,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   7   | Real-time + chat                                                          |  Done  |
 |   8   | Notifications + global search                                             |  Done  |
 |   9   | Meetings                                                                  |  Done  |
-|  10   | Reports + PDF export                                                      |   —    |
+|  10   | Reports + PDF export                                                      |  Done  |
 |  11   | AI assistant + admin                                                      |   —    |
 |  12   | Hardening (responsive, a11y, code-splitting, tests)                       |   —    |
 |  13   | Deployment                                                                |   —    |
@@ -348,6 +348,20 @@ Broadcasts go through the backend queue, so `php artisan queue:work` must be run
 - Transcript: the organizer pastes lines like `00:01 Name: text`; names of participants are linked
   to their accounts. Search and language filter come from `GET …/transcripts`.
 - "Generate summary" calls the AI (`throttle:ai`); it needs a transcript, notes or a description.
+
+### Reports
+
+| Who                       | Page `/reports?project=&period=`                                                                                                               | Endpoints                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Admins / project managers | Rate cards (vs the previous period), Completion time vs deadline, Projects progress, Worker activity, Projects / Tasks / Teams details, export | `GET /reports/overview`, `/reports/projects`, `/reports/tasks`, `/reports/teams` |
+| Everyone else             | "My report": completion, on-time, meetings, productivity score, tasks completed per month, export of their own report                          | `GET /reports/users/{me}`                                                        |
+| Both                      | "Submit a detailed report" (type, note, dates, person) → PDF; recent reports with download / delete                                            | `POST /reports/exports`, `GET /reports/exports`, `DELETE /reports/exports/{id}`  |
+
+- Filters: project (admins: all, managers: their own) and period (3 / 6 / 12 months, this year),
+  kept in the URL; the export form starts with the same dates.
+- Every chart has "Show as table" with the exact numbers.
+- PDFs download through the signed `download_url` (no token, valid 30 minutes); the list
+  refreshes its links every 20 minutes.
 
 ### UI kit
 
