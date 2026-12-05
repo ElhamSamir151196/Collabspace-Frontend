@@ -98,7 +98,9 @@ export function FileDropzone({
         <FileUp className="size-5" aria-hidden />
         <span>{label}</span>
         <span className="text-[11px] text-subtle">
-          Up to {maxFiles} files, {maxSizeMb} MB each
+          {maxFiles === 1
+            ? `One file, up to ${maxSizeMb} MB`
+            : `Up to ${maxFiles} files, ${maxSizeMb} MB each`}
         </span>
         <input
           ref={inputRef}

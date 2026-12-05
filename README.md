@@ -21,7 +21,7 @@ It talks to the separate Laravel API (`Backend/Collabspace-Backend`). The API co
 |   6   | Files + profile                                                           |  Done  |
 |   7   | Real-time + chat                                                          |  Done  |
 |   8   | Notifications + global search                                             |  Done  |
-|   9   | Meetings                                                                  |   —    |
+|   9   | Meetings                                                                  |  Done  |
 |  10   | Reports + PDF export                                                      |   —    |
 |  11   | AI assistant + admin                                                      |   —    |
 |  12   | Hardening (responsive, a11y, code-splitting, tests)                       |   —    |
@@ -329,6 +329,25 @@ Broadcasts go through the backend queue, so `php artisan queue:work` must be run
   `/search` instead of the box.
 - The open task in `/tasks` and `/projects/:slug/tasks` is in the URL (`?task=`), so search results
   and notifications can open it directly.
+
+### Meetings
+
+| Route                    | Page                                                                                                                       | Endpoints                                                                                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/meetings?week=&mine=1` | Week calendar (Mon–Sun, time grid; a list per day on phones), previous / next week                                         | `GET /meetings?from=&to=&mine=`                                                                                                                                        |
+| (modal)                  | New / Edit Meeting: subject, project, date, time, duration, link, guests, note, cover                                      | `POST /meetings`, `PUT /meetings/{id}`, `PATCH /meetings/{id}/reschedule`                                                                                              |
+| `/meetings/:id`          | Cover (click = Join), Accept / Decline, Cancel, Delete, cover image, AI summary, notes, comments, participants, transcript | `GET /meetings/{id}`, `POST …/join`, `PATCH …/attendance`, `PATCH …/cancel`, `POST/DELETE …/cover`, `…/participants`, `…/notes`, `…/transcripts`, `GET/POST …/summary` |
+
+- Dates and times are the API's (`APP_TIMEZONE`): the calendar places meetings by `date` /
+  `start_time` / `end_time`, the same values the form sends.
+- Join opens 15 minutes before the start until the end (same rule as the API), and appears
+  without a reload. The new tab is opened on the click (pop-up blockers allow it) and gets the
+  link after `POST /join` succeeds; if a browser still blocks it, a toast offers "Open meeting".
+- Buttons follow the meeting's `can` (`update`, `manage_participants`, `manage_content`, `join`,
+  `add_note`); "Add Meeting" needs `meetings.manage`.
+- Transcript: the organizer pastes lines like `00:01 Name: text`; names of participants are linked
+  to their accounts. Search and language filter come from `GET …/transcripts`.
+- "Generate summary" calls the AI (`throttle:ai`); it needs a transcript, notes or a description.
 
 ### UI kit
 

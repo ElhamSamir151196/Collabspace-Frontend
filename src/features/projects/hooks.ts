@@ -39,13 +39,14 @@ export function useProjectOptions() {
 }
 
 /** Projects for pickers keyed by slug (the task board needs the slug). */
-export function useProjectChoices() {
+export function useProjectChoices(enabled = true) {
   const params: ProjectListParams = { per_page: 100, sort: 'name' }
   return useQuery({
     queryKey: projectKeys.list(params),
     queryFn: () => projectsApi.list(params),
     select: (page) => page.items,
     staleTime: 5 * 60_000,
+    enabled,
   })
 }
 

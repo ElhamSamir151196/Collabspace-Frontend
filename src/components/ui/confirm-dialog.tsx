@@ -8,6 +8,8 @@ export interface ConfirmDialogProps {
   title: string
   description: ReactNode
   confirmLabel?: string
+  /** The dismiss button, e.g. "Keep meeting" when the action itself is "Cancel meeting". */
+  cancelLabel?: string
   /** Red confirm button for deleting / removing. */
   destructive?: boolean
   loading?: boolean
@@ -21,6 +23,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
   destructive = false,
   loading = false,
   onConfirm,
@@ -34,7 +37,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={loading}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button
             variant={destructive ? 'danger' : 'primary'}
